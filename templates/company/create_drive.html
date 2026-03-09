@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Create Drive - Company{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-plus-circle me-2"></i>Create Placement Drive</h2>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('company.create_drive') }}">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="job_title" class="form-label">Job Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="job_title" name="job_title" required placeholder="e.g., Software Engineer">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="job_type" class="form-label">Job Type</label>
+                            <select class="form-select" id="job_type" name="job_type">
+                                <option value="Full-time">Full-time</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="job_description" class="form-label">Job Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="job_description" name="job_description" rows="4" required placeholder="Describe the role, responsibilities..."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" placeholder="e.g., Bangalore, Remote">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="salary_package" class="form-label">Salary Package</label>
+                            <input type="text" class="form-control" id="salary_package" name="salary_package" placeholder="e.g., 6-8 LPA">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="eligibility_criteria" class="form-label">Eligibility Criteria</label>
+                        <textarea class="form-control" id="eligibility_criteria" name="eligibility_criteria" rows="2" placeholder="e.g., B.Tech/B.E. with no active backlogs"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="min_cgpa" class="form-label">Minimum CGPA</label>
+                            <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" step="0.1" min="0" max="10" value="0" placeholder="0.0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="max_positions" class="form-label">Max Positions</label>
+                            <input type="number" class="form-control" id="max_positions" name="max_positions" min="1" value="1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="application_deadline" class="form-label">Deadline <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="application_deadline" name="application_deadline" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="eligible_departments" class="form-label">Eligible Departments</label>
+                        <input type="text" class="form-control" id="eligible_departments" name="eligible_departments" placeholder="e.g., Computer Science, IT, Electronics (comma-separated)">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Create Drive</button>
+                        <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

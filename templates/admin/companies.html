@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building me-2"></i>Manage Companies</h2>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search by Name</label>
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search company name...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Filter by Status</label>
+                <select class="form-select" name="status">
+                    <option value="">All</option>
+                    <option value="pending" {{ 'selected' if status_filter == 'pending' }}>Pending</option>
+                    <option value="approved" {{ 'selected' if status_filter == 'approved' }}>Approved</option>
+                    <option value="rejected" {{ 'selected' if status_filter == 'rejected' }}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Companies Table -->
+<div class="card">
+    <div class="card-body">
+        {% if companies %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Company Name</th>
+                        <th>Industry</th>
+                        <th>HR Contact</th>
+                        <th>Status</th>
+                        <th>Blacklisted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in companies %}
+                    <tr>
+                        <td>{{ company.id }}</td>
+                        <td><strong>{{ company.company_name }}</strong></td>
+                        <td>{{ company.industry or '-' }}</td>
+                        <td>{{ company.hr_name or '-' }}</td>
+                        <td><span class="badge badge-{{ company.approval_status }}">{{ company.approval_status | capitalize }}</span></td>
+                        <td>
+                            {% if company.user.is_blacklisted %}
+                                <span class="badge bg-danger">Yes</span>
+                            {% else %}
+                                <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('admin.view_company', company_id=company.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                                {% if company.approval_status == 'pending' %}
+                                    <a href="{{ url_for('admin.approve_company', company_id=company.id) }}" class="btn btn-outline-success" title="Approve"><i class="bi bi-check-lg"></i></a>
+                                    <a href="{{ url_for('admin.reject_company', company_id=company.id) }}" class="btn btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i></a>
+                                {% endif %}
+                                <a href="{{ url_for('admin.blacklist_company', company_id=company.id) }}" class="btn btn-outline-dark" title="{{ 'Unblacklist' if company.user.is_blacklisted else 'Blacklist' }}">
+                                    <i class="bi bi-slash-circle"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_company', company_id=company.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Delete this company?')"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">No companies found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

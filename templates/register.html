@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Register - Placement Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Register</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <!-- Role Selection -->
+                    <div class="mb-4 text-center">
+                        <label class="form-label fw-bold">Register as:</label>
+                        <div class="d-flex justify-content-center gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="role" id="role_student" value="student" checked>
+                                <label class="form-check-label" for="role_student">
+                                    <i class="bi bi-mortarboard me-1"></i>Student
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="role" id="role_company" value="company">
+                                <label class="form-check-label" for="role_company">
+                                    <i class="bi bi-building me-1"></i>Company
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Common Fields -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" required placeholder="Choose a username">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="your@email.com">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="4" placeholder="Min 4 characters">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="Re-enter password">
+                        </div>
+                    </div>
+
+                    <!-- Student Fields -->
+                    <div id="student_fields">
+                        <h5 class="mt-3 mb-3 text-primary"><i class="bi bi-mortarboard me-1"></i>Student Details</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" placeholder="Your full name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="roll_number" class="form-label">Roll Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="roll_number" name="roll_number" placeholder="e.g., 21CS101">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label">Department</label>
+                                <select class="form-select" id="department" name="department">
+                                    <option value="">Select Department</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Chemical">Chemical</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" placeholder="Your phone number">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company Fields -->
+                    <div id="company_fields" style="display: none;">
+                        <h5 class="mt-3 mb-3 text-primary"><i class="bi bi-building me-1"></i>Company Details</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="company_name" class="form-label">Company Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="company_name" name="company_name" placeholder="Company name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="industry" class="form-label">Industry</label>
+                                <input type="text" class="form-control" id="industry" name="industry" placeholder="e.g., IT, Finance">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="website" class="form-label">Website</label>
+                                <input type="url" class="form-control" id="website" name="website" placeholder="https://company.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="hr_name" class="form-label">HR Contact Name</label>
+                                <input type="text" class="form-control" id="hr_name" name="hr_name" placeholder="HR person name">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="hr_email" class="form-label">HR Email</label>
+                                <input type="email" class="form-control" id="hr_email" name="hr_email" placeholder="hr@company.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="hr_phone" class="form-label">HR Phone</label>
+                                <input type="tel" class="form-control" id="hr_phone" name="hr_phone" placeholder="HR phone number">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-3">
+                        <i class="bi bi-person-plus me-1"></i>Register
+                    </button>
+                </form>
+
+                <!-- Minimal inline script just for toggling form fields - NOT core logic -->
+                <script>
+                    document.querySelectorAll('input[name="role"]').forEach(function(radio) {
+                        radio.addEventListener('change', function() {
+                            document.getElementById('student_fields').style.display = this.value === 'student' ? 'block' : 'none';
+                            document.getElementById('company_fields').style.display = this.value === 'company' ? 'block' : 'none';
+                        });
+                    });
+                </script>
+
+                <hr>
+                <p class="text-center mb-0">
+                    Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

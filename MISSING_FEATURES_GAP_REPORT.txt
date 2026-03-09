@@ -1,0 +1,181 @@
+Placement Portal Application - Gap Report (Pending / Partial Items)
+Date: 2026-03-09
+Project Root: /home/kali/Desktop/MAD1
+
+Purpose:
+This report lists what is still missing or only partially implemented compared to the provided specification, and exactly where each item should be implemented.
+
+============================================================
+A) HIGH-PRIORITY CORE GAPS
+============================================================
+
+1) Admin edit capability for Student and Company records is missing
+Requirement reference:
+- Admin can edit, delete, or blacklist students and companies.
+
+Current status:
+- Implemented: delete + blacklist/deactivate actions
+- Missing: dedicated edit forms/routes for admin to modify student/company profile data
+
+Where to implement:
+- Backend routes:
+  - routes/admin.py
+    - Add edit_student(student_id) [GET, POST]
+    - Add edit_company(company_id) [GET, POST]
+- Templates:
+  - templates/admin/edit_student.html (new)
+  - templates/admin/edit_company.html (new)
+  - Add Edit buttons in:
+    - templates/admin/students.html
+    - templates/admin/companies.html
+    - optionally templates/admin/view_student.html, templates/admin/view_company.html
+- Validation:
+  - Reuse model constraints in models.py (roll_number unique, email uniqueness via users table if admin can edit email)
+
+
+2) Company account deactivate/activate toggle (admin side) is missing
+Requirement interpretation:
+- Admin can blacklist or deactivate student and company accounts.
+
+Current status:
+- Student deactivate implemented
+- Company deactivate not present (only blacklist/unblacklist)
+
+Where to implement:
+- Backend route:
+  - routes/admin.py
+    - Add deactivate_company(company_id) toggle on User.is_active_account
+- Templates:
+  - templates/admin/companies.html action button
+  - templates/admin/view_company.html action button
+
+
+3) Department eligibility is stored but not enforced during student application
+Requirement interpretation:
+- Drive eligibility criteria should be functionally applied where possible.
+
+Current status:
+- min_cgpa is enforced
+- eligible_departments is displayed, but application does not block ineligible department
+
+Where to implement:
+- Backend validation:
+  - routes/student.py in apply_drive(drive_id)
+    - Parse drive.eligible_departments
+    - Compare with student.department (case-insensitive normalized match)
+    - Reject application with flash message if not eligible
+- Optional helper:
+  - Add utility function in routes/student.py (or helper module) for normalization/matching
+
+
+============================================================
+B) MEDIUM-PRIORITY GAP / HARDENING ITEMS
+============================================================
+
+4) Admin search by numeric Student ID is not explicit in UI
+Requirement reference:
+- Search students by name, ID, or contact info.
+
+Current status:
+- Search supports full_name, roll_number, phone
+- Numeric database ID field is not currently part of query
+
+Where to implement:
+- routes/admin.py in students()
+  - Add condition for StudentProfile.id matching when search is numeric
+- templates/admin/students.html
+  - Update placeholder/help text to include ID and roll no clearly
+
+
+5) Template-level unsafe state transitions for company drive actions (UX/policy)
+Current status:
+- Company can access Edit route for any own drive regardless of status
+- UI allows edit in many statuses; backend also allows it
+
+Suggested policy (if required by institute rules):
+- Allow edit only while pending/rejected, or before approval finalization
+
+Where to implement:
+- routes/company.py in edit_drive()
+  - Add status checks before allowing modification
+- templates/company/drives.html
+  - Conditionally show/hide Edit based on drive status
+
+
+6) Minimal backend validation on several user-input fields
+Current status:
+- Required-field checks exist for core inputs
+- No strict server-side validation for email format consistency, URL normalization, phone format, date sanity beyond parse
+
+Where to implement:
+- routes/auth.py, routes/company.py, routes/student.py
+  - Add stricter but clear validation branches
+  - Keep messages user-friendly
+
+
+============================================================
+C) OPTIONAL / RECOMMENDED IMPROVEMENTS (NOT STRICT FAILURES)
+============================================================
+
+7) API endpoint access for drives is broad
+Current behavior:
+- GET /api/drives returns all drives to any logged-in user (includes pending/rejected)
+
+Possible improvement:
+- If role is student, return only approved drives
+- If role is company, return own drives or approved global based on intended policy
+
+Where:
+- routes/api.py in get_drives()
+
+
+8) CSRF protection not implemented
+Current status:
+- Forms do POST, but CSRF token mechanism not present.
+
+Where:
+- Introduce Flask-WTF or equivalent in app config/forms/routes/templates.
+
+Note:
+- Not explicitly required in the prompt, but strongly recommended.
+
+
+9) No automated tests in project
+Current status:
+- No test suite files present.
+
+Where:
+- Add tests/ folder and start with route + model constraint tests.
+
+Note:
+- Not mandatory per prompt, but useful for grading confidence.
+
+
+============================================================
+D) WHAT IS ALREADY SATISFIED (SO NOT A GAP)
+============================================================
+
+The following major requirements are already implemented and should not be marked pending:
+- Flask + Jinja2 + Bootstrap + SQLite stack
+- Programmatic DB creation
+- Admin pre-seeded superuser
+- Company approval gate before login and drive creation
+- Drive approval/rejection by admin
+- Student application with duplicate prevention
+- Company update of application status
+- Student application history and status visibility
+- Admin dashboards and global views
+
+
+============================================================
+E) RECOMMENDED IMPLEMENTATION ORDER
+============================================================
+
+1) Add admin edit routes + templates (student/company)
+2) Add company deactivate toggle in admin flows
+3) Enforce eligible_departments in student apply flow
+4) Expand admin student search to include numeric DB ID
+5) Tighten optional validations and policy controls
+
+
+End of missing-features gap report.

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Edit Drive - Company{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-pencil me-2"></i>Edit Placement Drive</h2>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('company.edit_drive', drive_id=drive.id) }}">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="job_title" class="form-label">Job Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="job_title" name="job_title" value="{{ drive.job_title }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="job_type" class="form-label">Job Type</label>
+                            <select class="form-select" id="job_type" name="job_type">
+                                <option value="Full-time" {{ 'selected' if drive.job_type == 'Full-time' }}>Full-time</option>
+                                <option value="Internship" {{ 'selected' if drive.job_type == 'Internship' }}>Internship</option>
+                                <option value="Part-time" {{ 'selected' if drive.job_type == 'Part-time' }}>Part-time</option>
+                                <option value="Contract" {{ 'selected' if drive.job_type == 'Contract' }}>Contract</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="job_description" class="form-label">Job Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="job_description" name="job_description" rows="4" required>{{ drive.job_description }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ drive.location or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="salary_package" class="form-label">Salary Package</label>
+                            <input type="text" class="form-control" id="salary_package" name="salary_package" value="{{ drive.salary_package or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="eligibility_criteria" class="form-label">Eligibility Criteria</label>
+                        <textarea class="form-control" id="eligibility_criteria" name="eligibility_criteria" rows="2">{{ drive.eligibility_criteria or '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="min_cgpa" class="form-label">Minimum CGPA</label>
+                            <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" step="0.1" min="0" max="10" value="{{ drive.min_cgpa }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="max_positions" class="form-label">Max Positions</label>
+                            <input type="number" class="form-control" id="max_positions" name="max_positions" min="1" value="{{ drive.max_positions }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="application_deadline" class="form-label">Deadline <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="application_deadline" name="application_deadline" value="{{ drive.application_deadline }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="eligible_departments" class="form-label">Eligible Departments</label>
+                        <input type="text" class="form-control" id="eligible_departments" name="eligible_departments" value="{{ drive.eligible_departments or '' }}">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Update Drive</button>
+                        <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

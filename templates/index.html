@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Placement Portal - Home{% endblock %}
+{% block content %}
+<div class="hero-section text-center mb-5" style="margin: -1.5rem -0.75rem 0; padding: 80px 20px; border-radius: 0;">
+    <h1 class="display-4 fw-bold"><i class="bi bi-mortarboard-fill me-2"></i>Placement Portal</h1>
+    <p class="lead mt-3">Connecting Students with Top Companies for Campus Placements</p>
+    <div class="mt-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-light btn-lg me-2"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-person-plus me-1"></i>Register</a>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+    <div class="col-md-4">
+        <div class="card text-center p-4 h-100 stat-card">
+            <div class="card-body">
+                <i class="bi bi-building display-4 text-primary"></i>
+                <h4 class="mt-3">For Companies</h4>
+                <p class="text-muted">Register your company, create placement drives, and recruit talented students from top institutes.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-4 h-100 stat-card">
+            <div class="card-body">
+                <i class="bi bi-people display-4 text-success"></i>
+                <h4 class="mt-3">For Students</h4>
+                <p class="text-muted">Explore placement drives, apply to jobs, track your applications, and land your dream job.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-4 h-100 stat-card">
+            <div class="card-body">
+                <i class="bi bi-shield-check display-4 text-danger"></i>
+                <h4 class="mt-3">For Admins</h4>
+                <p class="text-muted">Manage companies, students, and placement drives with complete oversight and control.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

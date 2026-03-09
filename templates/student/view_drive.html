@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ drive.job_title }} - Placement Drive{% endblock %}
+{% block content %}
+<a href="{{ url_for('student.drives') }}" class="btn btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-briefcase me-2"></i>{{ drive.job_title }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-building me-1"></i>Company:</strong> {{ drive.company.company_name }}</p>
+                        <p><strong><i class="bi bi-briefcase me-1"></i>Type:</strong> {{ drive.job_type or 'Not specified' }}</p>
+                        <p><strong><i class="bi bi-geo-alt me-1"></i>Location:</strong> {{ drive.location or 'Not specified' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-currency-rupee me-1"></i>Package:</strong> {{ drive.salary_package or 'Not specified' }}</p>
+                        <p><strong><i class="bi bi-people me-1"></i>Positions:</strong> {{ drive.max_positions }}</p>
+                        <p><strong><i class="bi bi-calendar me-1"></i>Deadline:</strong> {{ drive.application_deadline }}</p>
+                    </div>
+                </div>
+
+                {% if drive.min_cgpa %}
+                <p><strong>Minimum CGPA:</strong> {{ drive.min_cgpa }}</p>
+                {% endif %}
+                {% if drive.eligible_departments %}
+                <p><strong>Eligible Departments:</strong> {{ drive.eligible_departments }}</p>
+                {% endif %}
+
+                <hr>
+                <h5>Job Description</h5>
+                <p>{{ drive.job_description }}</p>
+
+                {% if drive.eligibility_criteria %}
+                <h5>Eligibility Criteria</h5>
+                <p>{{ drive.eligibility_criteria }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if already_applied %}
+                    <i class="bi bi-check-circle-fill display-4 text-success"></i>
+                    <h5 class="mt-2">Already Applied</h5>
+                    <p class="text-muted">Status: <span class="badge badge-{{ already_applied.status }}">{{ already_applied.status | capitalize }}</span></p>
+                    {% if already_applied.remarks %}
+                    <p class="text-muted small">Remarks: {{ already_applied.remarks }}</p>
+                    {% endif %}
+                {% else %}
+                    <i class="bi bi-send display-4 text-primary"></i>
+                    <h5 class="mt-2">Apply Now</h5>
+                    {% if drive.min_cgpa and student.cgpa and student.cgpa < drive.min_cgpa %}
+                        <div class="alert alert-warning">
+                            Your CGPA ({{ student.cgpa }}) is below the minimum requirement ({{ drive.min_cgpa }}).
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive.id) }}">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">
+                                <i class="bi bi-send me-1"></i>Apply
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

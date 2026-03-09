@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Manage Students - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2"></i>Manage Students</h2>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label">Search by Name, Roll No, or Phone</label>
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search students...">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-body">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Roll No</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.id }}</td>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td>{{ student.roll_number }}</td>
+                        <td>{{ student.department or '-' }}</td>
+                        <td>{{ student.cgpa or '-' }}</td>
+                        <td>{{ student.phone or '-' }}</td>
+                        <td>
+                            {% if student.user.is_blacklisted %}
+                                <span class="badge bg-danger">Blacklisted</span>
+                            {% elif not student.user.is_active_account %}
+                                <span class="badge bg-secondary">Deactivated</span>
+                            {% else %}
+                                <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('admin.view_student', student_id=student.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('admin.blacklist_student', student_id=student.id) }}" class="btn btn-outline-dark" title="{{ 'Unblacklist' if student.user.is_blacklisted else 'Blacklist' }}">
+                                    <i class="bi bi-slash-circle"></i>
+                                </a>
+                                <a href="{{ url_for('admin.deactivate_student', student_id=student.id) }}" class="btn btn-outline-warning" title="{{ 'Activate' if not student.user.is_active_account else 'Deactivate' }}">
+                                    <i class="bi bi-power"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Delete this student?')"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">No students found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
