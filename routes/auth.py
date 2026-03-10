@@ -71,7 +71,7 @@ def login():
         flash(f'Welcome back, {user.username}!', 'success')
 
         next_page = request.args.get('next')
-        if next_page:
+        if next_page and next_page.startswith('/'):
             return redirect(next_page)
 
         if user.role == 'admin':

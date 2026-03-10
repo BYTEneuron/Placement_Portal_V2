@@ -1,51 +1,122 @@
 {% extends "base.html" %}
 {% block title %}My Applications - Student{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-file-earmark-text me-2"></i>My Applications</h2>
+<div id="student-applications">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <h2 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>My Applications</h2>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <form method="POST" action="{{ url_for('student.export_csv') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export CSV</button>
+            </form>
+        </div>
+    </div>
 
-{% if applications %}
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Job Title</th>
-                        <th>Company</th>
-                        <th>Type</th>
-                        <th>Package</th>
-                        <th>Applied On</th>
-                        <th>Status</th>
-                        <th>Remarks</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for app in applications %}
-                    <tr>
-                        <td>{{ loop.index }}</td>
-                        <td><strong>{{ app.drive.job_title }}</strong></td>
-                        <td>{{ app.drive.company.company_name }}</td>
-                        <td>{{ app.drive.job_type or '-' }}</td>
-                        <td>{{ app.drive.salary_package or '-' }}</td>
-                        <td>{{ app.application_date.strftime('%d %b %Y') }}</td>
-                        <td><span class="badge badge-{{ app.status }}">{{ app.status | capitalize }}</span></td>
-                        <td>{{ app.remarks or '-' }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <div class="card mb-3" v-if="applications.length > 0">
+        <div class="card-header bg-light">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" class="form-control form-control-sm" placeholder="Search by title, company, status..." v-model="searchQuery">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm" v-model="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="applied">Applied</option>
+                        <option value="shortlisted">Shortlisted</option>
+                        <option value="selected">Selected</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-3 text-end">
+                    <span class="badge bg-info p-2">[[ filteredApps.length ]] applications</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Type</th>
+                            <th>Package</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(app, index) in filteredApps" :key="app.id">
+                            <td>[[ index + 1 ]]</td>
+                            <td><strong>[[ app.driveTitle ]]</strong></td>
+                            <td>[[ app.companyName ]]</td>
+                            <td>[[ app.jobType || '-' ]]</td>
+                            <td>[[ app.salary || '-' ]]</td>
+                            <td>[[ app.date ]]</td>
+                            <td><span :class="'badge badge-' + app.status">[[ app.status.charAt(0).toUpperCase() + app.status.slice(1) ]]</span></td>
+                            <td>[[ app.remarks || '-' ]]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div v-else class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">No applications yet</h4>
+            <p class="text-muted">Browse available drives and start applying!</p>
+            <a href="{{ url_for('student.drives') }}" class="btn btn-primary"><i class="bi bi-briefcase me-1"></i>View Drives</a>
         </div>
     </div>
 </div>
-{% else %}
-<div class="card">
-    <div class="card-body text-center py-5">
-        <i class="bi bi-inbox display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No applications yet</h4>
-        <p class="text-muted">Browse available drives and start applying!</p>
-        <a href="{{ url_for('student.drives') }}" class="btn btn-primary"><i class="bi bi-briefcase me-1"></i>View Drives</a>
-    </div>
-</div>
-{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const { createApp } = Vue;
+
+createApp({
+    delimiters: ['[[', ']]'],
+    data() {
+        return {
+            applications: [
+                {% for app in applications %}
+                {
+                    id: {{ app.id }},
+                    driveTitle: "{{ app.drive.job_title }}",
+                    companyName: "{{ app.drive.company.company_name }}",
+                    jobType: "{{ app.drive.job_type or '' }}",
+                    salary: "{{ app.drive.salary_package or '' }}",
+                    date: "{{ app.application_date.strftime('%d %b %Y') }}",
+                    status: "{{ app.status }}",
+                    remarks: "{{ app.remarks or '' }}"
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            searchQuery: '',
+            statusFilter: ''
+        };
+    },
+    computed: {
+        filteredApps() {
+            let result = this.applications;
+            if (this.statusFilter) {
+                result = result.filter(a => a.status === this.statusFilter);
+            }
+            if (this.searchQuery) {
+                const q = this.searchQuery.toLowerCase();
+                result = result.filter(a =>
+                    a.driveTitle.toLowerCase().includes(q) ||
+                    a.companyName.toLowerCase().includes(q) ||
+                    a.status.toLowerCase().includes(q)
+                );
+            }
+            return result;
+        }
+    }
+}).mount('#student-applications');
+</script>
 {% endblock %}

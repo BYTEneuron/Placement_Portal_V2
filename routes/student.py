@@ -1,5 +1,5 @@
 import os
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, jsonify
 from flask_login import login_required, current_user
 from functools import wraps
 from datetime import date
@@ -195,3 +195,30 @@ def placement_history():
     # Show all applications including past ones
     applications = Application.query.filter_by(student_id=student.id).order_by(Application.application_date.desc()).all()
     return render_template('student/history.html', applications=applications, student=student)
+
+
+@student_bp.route('/export-csv', methods=['POST'])
+@login_required
+@student_required
+def export_csv():
+    """Trigger async CSV export of student's application history."""
+    from app import celery
+
+    task = celery.send_task('tasks.export_applications_csv', args=[current_user.id])
+    flash('CSV export started! You will be notified when ready.', 'info')
+    return redirect(url_for('student.my_applications'))
+
+
+@student_bp.route('/export-csv-status/<task_id>')
+@login_required
+@student_required
+def export_csv_status(task_id):
+    """Check status of CSV export task."""
+    from app import celery
+    task = celery.AsyncResult(task_id)
+    if task.state == 'SUCCESS':
+        result = task.result
+        return jsonify({'status': 'completed', 'download_url': result.get('filepath', ''), 'count': result.get('count', 0)})
+    elif task.state == 'FAILURE':
+        return jsonify({'status': 'failed', 'message': str(task.info)})
+    return jsonify({'status': 'pending'})

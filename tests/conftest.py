@@ -1,5 +1,5 @@
 """
-Shared fixtures for placement portal tests.
+Shared fixtures for Placement Portal tests.
 Uses an in-memory SQLite DB so tests are fast and isolated.
 """
 import os
@@ -17,16 +17,21 @@ class TestConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WTF_CSRF_ENABLED = False  # disable CSRF in tests for convenience
     UPLOAD_FOLDER = '/tmp/test_uploads'
+    EXPORT_FOLDER = '/tmp/test_exports'
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024
     ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
     LOGIN_DISABLED = False
+    CACHE_TYPE = 'SimpleCache'
+    CACHE_DEFAULT_TIMEOUT = 300
+    CACHE_REDIS_URL = ''
+    CELERY_BROKER_URL = 'redis://localhost:6379/1'
+    CELERY_RESULT_BACKEND = 'redis://localhost:6379/2'
 
 
 @pytest.fixture(scope='function')
 def app():
     """Create application for testing."""
-    application = create_app()
-    application.config.from_object(TestConfig)
+    application = create_app(TestConfig)
 
     with application.app_context():
         _db.drop_all()

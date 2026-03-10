@@ -1,12 +1,43 @@
 from flask import Blueprint, jsonify
 from flask_login import login_required, current_user
+from functools import wraps
 from models import db, User, StudentProfile, CompanyProfile, PlacementDrive, Application
 
 api_bp = Blueprint('api', __name__)
 
 
+def cached_response(timeout=120, key_prefix=None):
+    """Decorator for caching API responses using the app's cache instance.
+    Cache keys include the current user's ID to prevent cross-user data leaks."""
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            try:
+                from app import cache
+                uid = current_user.id if current_user.is_authenticated else 'anon'
+                base = key_prefix or f'api_{f.__name__}_{str(args)}_{str(kwargs)}'
+                cache_key = f'{base}_u{uid}'
+                cached = cache.get(cache_key)
+                if cached is not None:
+                    return cached
+            except Exception:
+                cache_key = None
+
+            result = f(*args, **kwargs)
+
+            if cache_key is not None:
+                try:
+                    cache.set(cache_key, result, timeout=timeout)
+                except Exception:
+                    pass
+            return result
+        return decorated_function
+    return decorator
+
+
 @api_bp.route('/students', methods=['GET'])
 @login_required
+@cached_response(timeout=120, key_prefix='api_students')
 def get_students():
     if current_user.role != 'admin':
         return jsonify({'error': 'Access denied'}), 403
@@ -27,6 +58,7 @@ def get_students():
 
 @api_bp.route('/students/<int:student_id>', methods=['GET'])
 @login_required
+@cached_response(timeout=120)
 def get_student(student_id):
     if current_user.role != 'admin':
         return jsonify({'error': 'Access denied'}), 403
@@ -46,6 +78,7 @@ def get_student(student_id):
 
 @api_bp.route('/companies', methods=['GET'])
 @login_required
+@cached_response(timeout=120, key_prefix='api_companies')
 def get_companies():
     if current_user.role != 'admin':
         return jsonify({'error': 'Access denied'}), 403
@@ -66,6 +99,7 @@ def get_companies():
 
 @api_bp.route('/companies/<int:company_id>', methods=['GET'])
 @login_required
+@cached_response(timeout=120)
 def get_company(company_id):
     if current_user.role != 'admin':
         return jsonify({'error': 'Access denied'}), 403
@@ -86,15 +120,13 @@ def get_company(company_id):
 
 @api_bp.route('/drives', methods=['GET'])
 @login_required
+@cached_response(timeout=60, key_prefix='api_drives')
 def get_drives():
-    # Role-based drive visibility
     if current_user.role == 'admin':
         drives = PlacementDrive.query.all()
     elif current_user.role == 'student':
-        # Students only see approved drives
         drives = PlacementDrive.query.filter_by(status='approved').all()
     elif current_user.role == 'company':
-        # Companies see their own drives (any status)
         company = CompanyProfile.query.filter_by(user_id=current_user.id).first()
         if company:
             drives = PlacementDrive.query.filter_by(company_id=company.id).all()
@@ -123,10 +155,10 @@ def get_drives():
 
 @api_bp.route('/drives/<int:drive_id>', methods=['GET'])
 @login_required
+@cached_response(timeout=60)
 def get_drive(drive_id):
     d = PlacementDrive.query.get_or_404(drive_id)
 
-    # Role-based access for single drive
     if current_user.role == 'student' and d.status != 'approved':
         return jsonify({'error': 'Access denied'}), 403
     elif current_user.role == 'company':
@@ -154,6 +186,7 @@ def get_drive(drive_id):
 
 @api_bp.route('/applications', methods=['GET'])
 @login_required
+@cached_response(timeout=60, key_prefix='api_applications')
 def get_applications():
     if current_user.role == 'admin':
         apps = Application.query.all()
@@ -187,8 +220,21 @@ def get_applications():
 
 @api_bp.route('/applications/<int:app_id>', methods=['GET'])
 @login_required
+@cached_response(timeout=60)
 def get_application(app_id):
     a = Application.query.get_or_404(app_id)
+
+    # Access control: admin can see all; student only own; company only for own drives
+    if current_user.role == 'student':
+        student = StudentProfile.query.filter_by(user_id=current_user.id).first()
+        if not student or a.student_id != student.id:
+            return jsonify({'error': 'Access denied'}), 403
+    elif current_user.role == 'company':
+        company = CompanyProfile.query.filter_by(user_id=current_user.id).first()
+        drive = PlacementDrive.query.get(a.drive_id)
+        if not company or not drive or drive.company_id != company.id:
+            return jsonify({'error': 'Access denied'}), 403
+
     return jsonify({
         'id': a.id,
         'student_id': a.student_id,
@@ -203,6 +249,7 @@ def get_application(app_id):
 
 @api_bp.route('/stats', methods=['GET'])
 @login_required
+@cached_response(timeout=180, key_prefix='api_stats')
 def get_stats():
     if current_user.role != 'admin':
         return jsonify({'error': 'Access denied'}), 403

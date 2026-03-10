@@ -3,31 +3,39 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Database (auto-generated on app start)
+*.db
+
 # Pytest / Test related
 .pytest_cache/
 .coverage
 htmlcov/
+report.html
+assets/
 
-# Virtual environments
-.venv/
-venv/
+# Uploaded files (user data — created at runtime)
+static/uploads/resumes/*
+!static/uploads/resumes/.gitkeep
 
-# Database
-placement_portal.db
+# Exported CSVs (created at runtime)
+static/exports/*
+!static/exports/.gitkeep
 
-# Uploaded files
-static/uploads/
-
-# Generated reports
-*.docx
-
-# Report generator script
-generate_report.py
-
-# Gap/feature reports
-IMPLEMENTED_FEATURES_REPORT.txt
-MISSING_FEATURES_GAP_REPORT.txt
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # OS files
 .DS_Store
 Thumbs.db
+
+# LibreOffice lock files
+.~lock.*
