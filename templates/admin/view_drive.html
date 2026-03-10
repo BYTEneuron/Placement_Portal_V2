@@ -29,8 +29,14 @@
 
                 {% if drive.status == 'pending' %}
                 <div class="d-flex gap-2 mt-3">
-                    <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Approve</a>
-                    <a href="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</a>
+                    <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                    </form>
                 </div>
                 {% endif %}
             </div>

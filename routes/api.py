@@ -87,7 +87,22 @@ def get_company(company_id):
 @api_bp.route('/drives', methods=['GET'])
 @login_required
 def get_drives():
-    drives = PlacementDrive.query.all()
+    # Role-based drive visibility
+    if current_user.role == 'admin':
+        drives = PlacementDrive.query.all()
+    elif current_user.role == 'student':
+        # Students only see approved drives
+        drives = PlacementDrive.query.filter_by(status='approved').all()
+    elif current_user.role == 'company':
+        # Companies see their own drives (any status)
+        company = CompanyProfile.query.filter_by(user_id=current_user.id).first()
+        if company:
+            drives = PlacementDrive.query.filter_by(company_id=company.id).all()
+        else:
+            drives = []
+    else:
+        return jsonify({'error': 'Access denied'}), 403
+
     result = []
     for d in drives:
         result.append({
@@ -110,6 +125,15 @@ def get_drives():
 @login_required
 def get_drive(drive_id):
     d = PlacementDrive.query.get_or_404(drive_id)
+
+    # Role-based access for single drive
+    if current_user.role == 'student' and d.status != 'approved':
+        return jsonify({'error': 'Access denied'}), 403
+    elif current_user.role == 'company':
+        company = CompanyProfile.query.filter_by(user_id=current_user.id).first()
+        if not company or d.company_id != company.id:
+            return jsonify({'error': 'Access denied'}), 403
+
     return jsonify({
         'id': d.id,
         'company_id': d.company_id,

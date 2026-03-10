@@ -69,7 +69,7 @@ def view_company(company_id):
     return render_template('admin/view_company.html', company=company, drives=drives)
 
 
-@admin_bp.route('/company/<int:company_id>/approve')
+@admin_bp.route('/company/<int:company_id>/approve', methods=['POST'])
 @login_required
 @admin_required
 def approve_company(company_id):
@@ -80,7 +80,7 @@ def approve_company(company_id):
     return redirect(url_for('admin.companies'))
 
 
-@admin_bp.route('/company/<int:company_id>/reject')
+@admin_bp.route('/company/<int:company_id>/reject', methods=['POST'])
 @login_required
 @admin_required
 def reject_company(company_id):
@@ -91,7 +91,7 @@ def reject_company(company_id):
     return redirect(url_for('admin.companies'))
 
 
-@admin_bp.route('/company/<int:company_id>/blacklist')
+@admin_bp.route('/company/<int:company_id>/blacklist', methods=['POST'])
 @login_required
 @admin_required
 def blacklist_company(company_id):
@@ -100,6 +100,39 @@ def blacklist_company(company_id):
     user.is_blacklisted = not user.is_blacklisted
     db.session.commit()
     status = 'blacklisted' if user.is_blacklisted else 'unblacklisted'
+    flash(f'{company.company_name} has been {status}.', 'info')
+    return redirect(url_for('admin.companies'))
+
+
+@admin_bp.route('/company/<int:company_id>/edit', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def edit_company(company_id):
+    company = CompanyProfile.query.get_or_404(company_id)
+    if request.method == 'POST':
+        company.company_name = request.form.get('company_name', '').strip()
+        company.industry = request.form.get('industry', '').strip()
+        company.description = request.form.get('description', '').strip()
+        company.website = request.form.get('website', '').strip()
+        company.hr_name = request.form.get('hr_name', '').strip()
+        company.hr_email = request.form.get('hr_email', '').strip()
+        company.hr_phone = request.form.get('hr_phone', '').strip()
+        company.address = request.form.get('address', '').strip()
+        db.session.commit()
+        flash(f'Company {company.company_name} updated successfully.', 'success')
+        return redirect(url_for('admin.view_company', company_id=company.id))
+    return render_template('admin/edit_company.html', company=company)
+
+
+@admin_bp.route('/company/<int:company_id>/deactivate', methods=['POST'])
+@login_required
+@admin_required
+def deactivate_company(company_id):
+    company = CompanyProfile.query.get_or_404(company_id)
+    user = User.query.get(company.user_id)
+    user.is_active_account = not user.is_active_account
+    db.session.commit()
+    status = 'deactivated' if not user.is_active_account else 'activated'
     flash(f'{company.company_name} has been {status}.', 'info')
     return redirect(url_for('admin.companies'))
 
@@ -126,13 +159,15 @@ def students():
 
     query = StudentProfile.query
     if search:
-        query = query.filter(
-            db.or_(
-                StudentProfile.full_name.ilike(f'%{search}%'),
-                StudentProfile.roll_number.ilike(f'%{search}%'),
-                StudentProfile.phone.ilike(f'%{search}%')
-            )
-        )
+        filters = [
+            StudentProfile.full_name.ilike(f'%{search}%'),
+            StudentProfile.roll_number.ilike(f'%{search}%'),
+            StudentProfile.phone.ilike(f'%{search}%')
+        ]
+        # Also match numeric student ID if search is a number
+        if search.isdigit():
+            filters.append(StudentProfile.id == int(search))
+        query = query.filter(db.or_(*filters))
 
     students_list = query.order_by(StudentProfile.id.desc()).all()
     return render_template('admin/students.html', students=students_list, search=search)
@@ -147,7 +182,7 @@ def view_student(student_id):
     return render_template('admin/view_student.html', student=student, applications=applications)
 
 
-@admin_bp.route('/student/<int:student_id>/blacklist')
+@admin_bp.route('/student/<int:student_id>/blacklist', methods=['POST'])
 @login_required
 @admin_required
 def blacklist_student(student_id):
@@ -160,7 +195,7 @@ def blacklist_student(student_id):
     return redirect(url_for('admin.students'))
 
 
-@admin_bp.route('/student/<int:student_id>/deactivate')
+@admin_bp.route('/student/<int:student_id>/deactivate', methods=['POST'])
 @login_required
 @admin_required
 def deactivate_student(student_id):
@@ -171,6 +206,30 @@ def deactivate_student(student_id):
     status = 'deactivated' if not user.is_active_account else 'activated'
     flash(f'{student.full_name} has been {status}.', 'info')
     return redirect(url_for('admin.students'))
+
+
+@admin_bp.route('/student/<int:student_id>/edit', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def edit_student(student_id):
+    student = StudentProfile.query.get_or_404(student_id)
+    if request.method == 'POST':
+        student.full_name = request.form.get('full_name', '').strip()
+        student.department = request.form.get('department', '').strip()
+        year = request.form.get('year_of_study', '')
+        student.year_of_study = int(year) if year else None
+        cgpa = request.form.get('cgpa', '')
+        try:
+            student.cgpa = float(cgpa) if cgpa else None
+        except ValueError:
+            student.cgpa = None
+        student.phone = request.form.get('phone', '').strip()
+        student.address = request.form.get('address', '').strip()
+        student.skills = request.form.get('skills', '').strip()
+        db.session.commit()
+        flash(f'Student {student.full_name} updated successfully.', 'success')
+        return redirect(url_for('admin.view_student', student_id=student.id))
+    return render_template('admin/edit_student.html', student=student)
 
 
 @admin_bp.route('/student/<int:student_id>/delete', methods=['POST'])
@@ -208,7 +267,7 @@ def view_drive(drive_id):
     return render_template('admin/view_drive.html', drive=drive, applications=applications)
 
 
-@admin_bp.route('/drive/<int:drive_id>/approve')
+@admin_bp.route('/drive/<int:drive_id>/approve', methods=['POST'])
 @login_required
 @admin_required
 def approve_drive(drive_id):
@@ -219,7 +278,7 @@ def approve_drive(drive_id):
     return redirect(url_for('admin.drives'))
 
 
-@admin_bp.route('/drive/<int:drive_id>/reject')
+@admin_bp.route('/drive/<int:drive_id>/reject', methods=['POST'])
 @login_required
 @admin_required
 def reject_drive(drive_id):

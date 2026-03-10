@@ -98,9 +98,11 @@
                         <a href="{{ url_for('company.drive_applications', drive_id=drive.id) }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-people me-1"></i>View Applications
                         </a>
+                        {% if drive.status in ['pending', 'rejected'] %}
                         <a href="{{ url_for('company.edit_drive', drive_id=drive.id) }}" class="btn btn-sm btn-outline-secondary">
                             <i class="bi bi-pencil me-1"></i>Edit
                         </a>
+                        {% endif %}
                     </div>
                 </div>
             </div>

@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, date
 from models import db, User, CompanyProfile, PlacementDrive, Application, StudentProfile
+from routes.auth import is_valid_email, is_valid_phone, is_valid_url
 
 company_bp = Blueprint('company', __name__)
 
@@ -51,13 +52,31 @@ def profile():
     company = CompanyProfile.query.filter_by(user_id=current_user.id).first()
 
     if request.method == 'POST':
-        company.company_name = request.form.get('company_name', '').strip()
+        company_name = request.form.get('company_name', '').strip()
+        website = request.form.get('website', '').strip()
+        hr_email = request.form.get('hr_email', '').strip()
+        hr_phone = request.form.get('hr_phone', '').strip()
+
+        if not company_name:
+            flash('Company name is required.', 'danger')
+            return redirect(url_for('company.profile'))
+        if website and not is_valid_url(website):
+            flash('Please enter a valid website URL (must start with http:// or https://).', 'danger')
+            return redirect(url_for('company.profile'))
+        if hr_email and not is_valid_email(hr_email):
+            flash('Please enter a valid HR email address.', 'danger')
+            return redirect(url_for('company.profile'))
+        if hr_phone and not is_valid_phone(hr_phone):
+            flash('Please enter a valid HR phone number.', 'danger')
+            return redirect(url_for('company.profile'))
+
+        company.company_name = company_name
         company.industry = request.form.get('industry', '').strip()
         company.description = request.form.get('description', '').strip()
-        company.website = request.form.get('website', '').strip()
+        company.website = website
         company.hr_name = request.form.get('hr_name', '').strip()
-        company.hr_email = request.form.get('hr_email', '').strip()
-        company.hr_phone = request.form.get('hr_phone', '').strip()
+        company.hr_email = hr_email
+        company.hr_phone = hr_phone
         company.address = request.form.get('address', '').strip()
 
         db.session.commit()
@@ -114,6 +133,10 @@ def create_drive():
             flash('Invalid date format.', 'danger')
             return redirect(url_for('company.create_drive'))
 
+        if deadline < date.today():
+            flash('Application deadline cannot be in the past.', 'danger')
+            return redirect(url_for('company.create_drive'))
+
         try:
             min_cgpa = float(min_cgpa) if min_cgpa else 0.0
         except ValueError:
@@ -157,6 +180,11 @@ def edit_drive(drive_id):
         flash('Access denied.', 'danger')
         return redirect(url_for('company.drives'))
 
+    # Only allow editing drives that are pending or rejected
+    if drive.status not in ('pending', 'rejected'):
+        flash('Only pending or rejected drives can be edited.', 'warning')
+        return redirect(url_for('company.drives'))
+
     if request.method == 'POST':
         drive.job_title = request.form.get('job_title', '').strip()
         drive.job_description = request.form.get('job_description', '').strip()
@@ -181,10 +209,14 @@ def edit_drive(drive_id):
         deadline_str = request.form.get('application_deadline', '')
         if deadline_str:
             try:
-                drive.application_deadline = datetime.strptime(deadline_str, '%Y-%m-%d').date()
+                new_deadline = datetime.strptime(deadline_str, '%Y-%m-%d').date()
             except ValueError:
                 flash('Invalid date format.', 'danger')
                 return redirect(url_for('company.edit_drive', drive_id=drive.id))
+            if new_deadline < date.today():
+                flash('Application deadline cannot be in the past.', 'danger')
+                return redirect(url_for('company.edit_drive', drive_id=drive.id))
+            drive.application_deadline = new_deadline
 
         db.session.commit()
         flash('Drive updated successfully.', 'success')
@@ -193,7 +225,7 @@ def edit_drive(drive_id):
     return render_template('company/edit_drive.html', drive=drive)
 
 
-@company_bp.route('/drive/<int:drive_id>/close')
+@company_bp.route('/drive/<int:drive_id>/close', methods=['POST'])
 @login_required
 @company_required
 def close_drive(drive_id):

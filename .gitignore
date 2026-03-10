@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest / Test related
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Database
+placement_portal.db
+
+# Uploaded files
+static/uploads/
+
+# Generated reports
+*.docx
+
+# Report generator script
+generate_report.py
+
+# Gap/feature reports
+IMPLEMENTED_FEATURES_REPORT.txt
+MISSING_FEATURES_GAP_REPORT.txt
+
+# OS files
+.DS_Store
+Thumbs.db

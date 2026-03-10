@@ -9,6 +9,7 @@
             </div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ url_for('auth.register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <!-- Role Selection -->
                     <div class="mb-4 text-center">
                         <label class="form-label fw-bold">Register as:</label>

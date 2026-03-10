@@ -1,9 +1,28 @@
+import re
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, StudentProfile, CompanyProfile
 
 auth_bp = Blueprint('auth', __name__)
+
+# ===== Validation helpers =====
+
+_email_re = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
+_phone_re = re.compile(r'^\+?[0-9\s\-]{7,20}$')
+_url_re   = re.compile(r'^https?://[^\s/$.?#].[^\s]*$', re.IGNORECASE)
+
+
+def is_valid_email(v):
+    return bool(v and _email_re.match(v))
+
+
+def is_valid_phone(v):
+    return bool(v and _phone_re.match(v))
+
+
+def is_valid_url(v):
+    return bool(v and _url_re.match(v))
 
 
 @auth_bp.route('/')
@@ -81,6 +100,8 @@ def register():
         errors = []
         if not username or not email or not password:
             errors.append('All fields are required.')
+        if email and not is_valid_email(email):
+            errors.append('Please enter a valid email address.')
         if password != confirm_password:
             errors.append('Passwords do not match.')
         if len(password) < 4:
@@ -117,6 +138,11 @@ def register():
                 db.session.rollback()
                 return redirect(url_for('auth.register'))
 
+            if phone and not is_valid_phone(phone):
+                flash('Please enter a valid phone number.', 'danger')
+                db.session.rollback()
+                return redirect(url_for('auth.register'))
+
             if StudentProfile.query.filter_by(roll_number=roll_number).first():
                 flash('Roll number already registered.', 'danger')
                 db.session.rollback()
@@ -141,6 +167,21 @@ def register():
 
             if not company_name:
                 flash('Company name is required.', 'danger')
+                db.session.rollback()
+                return redirect(url_for('auth.register'))
+
+            if website and not is_valid_url(website):
+                flash('Please enter a valid website URL (must start with http:// or https://).', 'danger')
+                db.session.rollback()
+                return redirect(url_for('auth.register'))
+
+            if hr_email and not is_valid_email(hr_email):
+                flash('Please enter a valid HR email address.', 'danger')
+                db.session.rollback()
+                return redirect(url_for('auth.register'))
+
+            if hr_phone and not is_valid_phone(hr_phone):
+                flash('Please enter a valid HR phone number.', 'danger')
                 db.session.rollback()
                 return redirect(url_for('auth.register'))
 

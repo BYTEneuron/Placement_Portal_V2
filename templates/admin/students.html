@@ -10,8 +10,8 @@
     <div class="card-body">
         <form method="GET" class="row g-3 align-items-end">
             <div class="col-md-8">
-                <label class="form-label">Search by Name, Roll No, or Phone</label>
-                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search students...">
+                <label class="form-label">Search by Name, ID, Roll No, or Phone</label>
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Name, Student ID, Roll No, or Phone...">
             </div>
             <div class="col-md-4">
                 <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Search</button>
@@ -59,13 +59,21 @@
                         <td>
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ url_for('admin.view_student', student_id=student.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
-                                <a href="{{ url_for('admin.blacklist_student', student_id=student.id) }}" class="btn btn-outline-dark" title="{{ 'Unblacklist' if student.user.is_blacklisted else 'Blacklist' }}">
-                                    <i class="bi bi-slash-circle"></i>
-                                </a>
-                                <a href="{{ url_for('admin.deactivate_student', student_id=student.id) }}" class="btn btn-outline-warning" title="{{ 'Activate' if not student.user.is_active_account else 'Deactivate' }}">
-                                    <i class="bi bi-power"></i>
-                                </a>
+                                <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=student.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-dark btn-sm" title="{{ 'Unblacklist' if student.user.is_blacklisted else 'Blacklist' }}">
+                                        <i class="bi bi-slash-circle"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.deactivate_student', student_id=student.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-warning btn-sm" title="{{ 'Activate' if not student.user.is_active_account else 'Deactivate' }}">
+                                        <i class="bi bi-power"></i>
+                                    </button>
+                                </form>
                                 <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Delete this student?')"><i class="bi bi-trash"></i></button>
                                 </form>
                             </div>

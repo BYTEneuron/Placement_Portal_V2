@@ -64,14 +64,31 @@
                         <td>
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ url_for('admin.view_company', company_id=company.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('admin.edit_company', company_id=company.id) }}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
                                 {% if company.approval_status == 'pending' %}
-                                    <a href="{{ url_for('admin.approve_company', company_id=company.id) }}" class="btn btn-outline-success" title="Approve"><i class="bi bi-check-lg"></i></a>
-                                    <a href="{{ url_for('admin.reject_company', company_id=company.id) }}" class="btn btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i></a>
+                                    <form method="POST" action="{{ url_for('admin.approve_company', company_id=company.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.reject_company', company_id=company.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                    </form>
                                 {% endif %}
-                                <a href="{{ url_for('admin.blacklist_company', company_id=company.id) }}" class="btn btn-outline-dark" title="{{ 'Unblacklist' if company.user.is_blacklisted else 'Blacklist' }}">
-                                    <i class="bi bi-slash-circle"></i>
-                                </a>
+                                <form method="POST" action="{{ url_for('admin.blacklist_company', company_id=company.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-dark btn-sm" title="{{ 'Unblacklist' if company.user.is_blacklisted else 'Blacklist' }}">
+                                        <i class="bi bi-slash-circle"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.deactivate_company', company_id=company.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-warning btn-sm" title="{{ 'Activate' if not company.user.is_active_account else 'Deactivate' }}">
+                                        <i class="bi bi-power"></i>
+                                    </button>
+                                </form>
                                 <form method="POST" action="{{ url_for('admin.delete_company', company_id=company.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Delete this company?')"><i class="bi bi-trash"></i></button>
                                 </form>
                             </div>

@@ -30,15 +30,21 @@
                 <a href="{{ url_for('company.drive_applications', drive_id=drive.id) }}" class="btn btn-sm btn-primary">
                     <i class="bi bi-people me-1"></i>Applications
                 </a>
+                {% if drive.status in ['pending', 'rejected'] %}
                 <a href="{{ url_for('company.edit_drive', drive_id=drive.id) }}" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-pencil me-1"></i>Edit
                 </a>
+                {% endif %}
                 {% if drive.status == 'approved' %}
-                <a href="{{ url_for('company.close_drive', drive_id=drive.id) }}" class="btn btn-sm btn-outline-warning">
-                    <i class="bi bi-x-circle me-1"></i>Close
-                </a>
+                <form method="POST" action="{{ url_for('company.close_drive', drive_id=drive.id) }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-x-circle me-1"></i>Close
+                    </button>
+                </form>
                 {% endif %}
                 <form method="POST" action="{{ url_for('company.delete_drive', drive_id=drive.id) }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this drive?')">
                         <i class="bi bi-trash me-1"></i>Delete
                     </button>

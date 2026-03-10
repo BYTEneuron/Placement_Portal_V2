@@ -8,6 +8,7 @@
         <div class="card shadow">
             <div class="card-body p-4">
                 <form method="POST" action="{{ url_for('company.create_drive') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="row">
                         <div class="col-md-8 mb-3">
                             <label for="job_title" class="form-label">Job Title <span class="text-danger">*</span></label>

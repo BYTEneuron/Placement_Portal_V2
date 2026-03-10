@@ -24,11 +24,29 @@
                 </table>
                 <div class="d-flex gap-2">
                     {% if company.approval_status == 'pending' %}
-                        <a href="{{ url_for('admin.approve_company', company_id=company.id) }}" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Approve</a>
-                        <a href="{{ url_for('admin.reject_company', company_id=company.id) }}" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</a>
+                        <form method="POST" action="{{ url_for('admin.approve_company', company_id=company.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.reject_company', company_id=company.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                        </form>
                     {% endif %}
-                    <a href="{{ url_for('admin.blacklist_company', company_id=company.id) }}" class="btn btn-dark">
-                        <i class="bi bi-slash-circle me-1"></i>{{ 'Unblacklist' if company.user.is_blacklisted else 'Blacklist' }}
+                    <form method="POST" action="{{ url_for('admin.blacklist_company', company_id=company.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-dark">
+                            <i class="bi bi-slash-circle me-1"></i>{{ 'Unblacklist' if company.user.is_blacklisted else 'Blacklist' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.deactivate_company', company_id=company.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-power me-1"></i>{{ 'Activate' if not company.user.is_active_account else 'Deactivate' }}
+                        </button>
+                    </form>
+                    <a href="{{ url_for('admin.edit_company', company_id=company.id) }}" class="btn btn-secondary">
+                        <i class="bi bi-pencil me-1"></i>Edit
                     </a>
                 </div>
             </div>

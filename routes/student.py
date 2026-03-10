@@ -5,6 +5,7 @@ from functools import wraps
 from datetime import date
 from werkzeug.utils import secure_filename
 from models import db, StudentProfile, PlacementDrive, Application
+from routes.auth import is_valid_phone
 
 student_bp = Blueprint('student', __name__)
 
@@ -58,18 +59,32 @@ def profile():
     student = StudentProfile.query.filter_by(user_id=current_user.id).first()
 
     if request.method == 'POST':
-        student.full_name = request.form.get('full_name', '').strip()
+        full_name = request.form.get('full_name', '').strip()
+        phone = request.form.get('phone', '').strip()
+        cgpa_str = request.form.get('cgpa', '')
+
+        if not full_name:
+            flash('Full name is required.', 'danger')
+            return redirect(url_for('student.profile'))
+        if phone and not is_valid_phone(phone):
+            flash('Please enter a valid phone number.', 'danger')
+            return redirect(url_for('student.profile'))
+
+        try:
+            cgpa = float(cgpa_str) if cgpa_str else None
+        except ValueError:
+            cgpa = None
+        if cgpa is not None and (cgpa < 0 or cgpa > 10):
+            flash('CGPA must be between 0 and 10.', 'danger')
+            return redirect(url_for('student.profile'))
+
+        student.full_name = full_name
         student.department = request.form.get('department', '').strip()
         student.year_of_study = request.form.get('year_of_study', type=int)
-        student.phone = request.form.get('phone', '').strip()
+        student.phone = phone
         student.address = request.form.get('address', '').strip()
         student.skills = request.form.get('skills', '').strip()
-
-        cgpa = request.form.get('cgpa', '')
-        try:
-            student.cgpa = float(cgpa) if cgpa else None
-        except ValueError:
-            student.cgpa = None
+        student.cgpa = cgpa
 
         # Handle resume upload
         if 'resume' in request.files:
@@ -143,6 +158,14 @@ def apply_drive(drive_id):
     if drive.min_cgpa and student.cgpa and student.cgpa < drive.min_cgpa:
         flash(f'You do not meet the minimum CGPA requirement ({drive.min_cgpa}).', 'warning')
         return redirect(url_for('student.view_drive', drive_id=drive.id))
+
+    # Check department eligibility
+    if drive.eligible_departments and drive.eligible_departments.strip():
+        eligible = [d.strip().lower() for d in drive.eligible_departments.split(',') if d.strip()]
+        student_dept = (student.department or '').strip().lower()
+        if eligible and student_dept and student_dept not in eligible:
+            flash(f'Your department ({student.department}) is not eligible for this drive.', 'warning')
+            return redirect(url_for('student.view_drive', drive_id=drive.id))
 
     application = Application(
         student_id=student.id,

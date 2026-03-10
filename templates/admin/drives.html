@@ -58,8 +58,14 @@
                             <div class="btn-group btn-group-sm">
                                 <a href="{{ url_for('admin.view_drive', drive_id=drive.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
                                 {% if drive.status == 'pending' %}
-                                    <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-outline-success" title="Approve"><i class="bi bi-check-lg"></i></a>
-                                    <a href="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" class="btn btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i></a>
+                                    <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                    </form>
                                 {% endif %}
                             </div>
                         </td>

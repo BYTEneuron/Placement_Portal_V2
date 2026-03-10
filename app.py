@@ -1,10 +1,12 @@
 from flask import Flask
 from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
 from config import Config
 from models import db, User
 from werkzeug.security import generate_password_hash
 
 login_manager = LoginManager()
+csrf = CSRFProtect()
 
 
 def create_app():
@@ -14,6 +16,7 @@ def create_app():
     # Initialize extensions
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'warning'
 
@@ -33,6 +36,9 @@ def create_app():
     app.register_blueprint(company_bp, url_prefix='/company')
     app.register_blueprint(student_bp, url_prefix='/student')
     app.register_blueprint(api_bp, url_prefix='/api')
+
+    # Exempt API blueprint from CSRF (read-only GET endpoints)
+    csrf.exempt(api_bp)
 
     # Create tables and seed admin
     with app.app_context():
